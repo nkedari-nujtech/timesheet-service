@@ -1,0 +1,48 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "mysql"
+    url      = env("DATABASE_URL")
+}
+
+enum tsStatus {
+    DRAFT
+    SUBMITTED
+    APPROVED
+    REJECTED
+}
+
+model Timesheet {
+    genId          String   @id
+    id             String   @unique @default(uuid())
+    numId          Int      @unique @default(autoincrement())
+    startDate      DateTime @unique
+    endDate        DateTime @unique
+    status         tsStatus @default(DRAFT)
+    userId         String   @unique
+    tasks          Task[]
+    tsTotalHour    Decimal
+    tsWeekDayTotal Decimal
+
+    @@index([genId])
+}
+
+model Task {
+    id          String  @id @default(uuid())
+    prjHeadName String  @unique
+    prjLineName String  @unique
+    mon         Decimal @default(0)
+    tue         Decimal @default(0)
+    wed         Decimal @default(0)
+    thur        Decimal @default(0)
+    fri         Decimal @default(0)
+    sat         Decimal @default(0)
+    sun         Decimal @default(0)
+    weekTotal   Decimal @default(0)
+
+    // Relations
+    tsEntryId String
+    tsEntry   Timesheet @relation(fields: [tsEntryId], references: [genId])
+}
